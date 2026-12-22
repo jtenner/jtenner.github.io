@@ -18,11 +18,11 @@ For context, Dewdrop is my language and compiler. It has Goose-like syntax and c
 
 December 20 was the day everything landed at once. First, I shipped v0.5.0 as a GitHub release, an npm package (@dewlang/cli@0.5.0), and a VS Code Marketplace extension. That same day, I stood up at my local Code and Coffee meetup and gave a talk called "Dewdrop: Anatomy of a Self-Hosting Compiler." Talking through a compiler out loud to other programmers is always a good test of whether you actually understand what you built.
 
-Also on December 20, PR #210 landed. That one felt good. I put contracts on all 98 self-host modules and all 90 CLI files. Every single one passed the self-hosted --prove checker with zero assume statements. I deleted the old Lean suite. The compiler was now checking its own contracts in its own language.
+Also on December 20, PR #210 landed. That one felt good. I put contracts on all 98 self-host modules and all 90 CLI files. Every single one passed the self-hosted `--prove` checker with zero assume statements. I deleted the old Lean suite. The compiler was now checking its own contracts in its own language.
 
-The next day, December 21, PR #211 landed. That brought in the T1, T2, and T3 soundness results: T1 for type soundness, T2 for kernel verdict soundness, and T3 for lowering refinement. I threw 63 adversarial forged-proof tests at it, and all 63 passed. Watching forged proofs get rejected 63 times out of 63 is a quiet kind of satisfaction. On top of that, PR #211 made self-compilation 22.3% faster and --prove 38.5% faster.
+The next day, December 21, PR #211 landed. That brought in the T1, T2, and T3 soundness results: T1 for type soundness, T2 for kernel verdict soundness, and T3 for lowering refinement. I threw 63 adversarial forged-proof tests at it, and all 63 passed. Watching forged proofs get rejected 63 times out of 63 is a quiet kind of satisfaction. On top of that, PR #211 made self-compilation 22.3% faster and `--prove` 38.5% faster.
 
-I also opened PR #215. It is still open and not merged yet. It adds a --prove-strict mode and extends formal verification to 363 out of 363 files.
+I also opened PR #215. It is still open and not merged yet. It adds a `--prove-strict` mode and extends formal verification to 363 out of 363 files.
 
 Meanwhile, the compiler kept growing around the edges. PR #204 brought AArch64/NEON fast paths, giving about a 1.78x geomean speedup on Apple M1 in benchmarks. And PR #196, the C99 front end, landed on master. Dewdrop can now compile C99 code. That landed after the v0.5.0 tag, so v0.5.0 does not include it. It is just sitting there on master, ready for the next step.
 
