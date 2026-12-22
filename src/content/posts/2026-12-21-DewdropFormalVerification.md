@@ -10,36 +10,38 @@ categories:
 image: ""
 ---
 
-# Dewdrop Moves Formal Verification In-House: Self-Hosted Proofs, Soundness Results, and What’s Next
+# Dewdrop Moves Formal Verification In-House
 
-Dewdrop, Joshua Tenner’s programming language and compiler with Goose-like syntax, is having a remarkable week. It compiles to WebAssembly and native targets, it just shipped v0.5.0, and its most significant change is not a new feature at all: the compiler now proves things about itself, using its own proof checker.
+Dewdrop is my programming language. It has Goose-like syntax. It compiles to WebAssembly and to native code. This week it shipped v0.5.0. The biggest change is not a feature. The compiler now proves things about itself, with its own proof checker.
 
-The headline is formal verification. In PR #210, which landed on Dec. 20, 2026, every self-host module — all 98 of them — and every CLI tool file — all 90 — now carries contracts, invariants, and lemmas verified by Dewdrop’s own `--prove` checker. There are zero `assume` statements. The old Lean 4 proof suite has been removed in favour of the self-hosted prover, and the proof checker itself is gas-metered and fail-closed.
+PR #210 landed on Dec. 20. Every self-host module carries contracts, invariants, and lemmas now. That is 98 modules. Every CLI tool file carries them too. That is 90 files. Dewdrop's own `--prove` checker verifies all of them. The code contains zero `assume` statements. I removed the old Lean 4 proof suite. The self-hosted prover replaced it. The proof checker is gas-metered. It fails closed.
 
-The following day, Dec. 21, PR #211 added the overarching soundness results, proven in Dewdrop itself against a single shared semantics:
+PR #211 landed on Dec. 21. It added the soundness results. I proved them in Dewdrop itself, against one shared semantics:
 
-- **T1 — Type soundness**
-- **T2 — Kernel verdict soundness**
-- **T3 — Lowering refinement**
+- **T1:** type soundness.
+- **T2:** kernel verdict soundness.
+- **T3:** lowering refinement.
 
-Those results come with documented trust boundaries and 63/63 adversarial forged-proof tests passing. The same PR also made self-compilation 22.3% faster and `--prove` 38.5% faster.
+The trust boundaries are documented. The adversarial test suite passes 63 of 63 forged-proof tests. The same PR made self-compilation 22.3% faster. It made `--prove` 38.5% faster.
 
-The work is not finished. PR #215, opened on Dec. 21, adds a `--prove-strict` mode and extends formal verification to 100% of the repository: 363 of 363 files. It is open, not merged — the next step, not a completed one.
+PR #215 is open. It adds a `--prove-strict` mode. It extends verification to the whole repository: 363 of 363 files. It is not merged yet. It is the next step, not a finished one.
 
-Dewdrop’s design makes this approach possible. Proofs are first-class statements inside functions, and they flow downstream to the optimizer as compiler facts. Proofs run at compile time only when `--prove` is passed. There is one shared semantics, not a second interpreter. As the project puts it: “JIT the work, never the judge.”
+The design makes this possible. Proofs are first-class statements inside functions. They flow downstream to the optimizer as compiler facts. Proofs run at compile time only when `--prove` is passed. There is one shared semantics. There is no second interpreter. My rule is simple: JIT the work, never the judge.
 
-That last point matters. Keeping the proof system and the compiler on the same semantics avoids a familiar failure mode: a checker that quietly disagrees with the code it is meant to check. The soundness theorems are the point of the exercise — they are what the verification is for, rather than decoration on top of it.
+That rule matters. A checker that runs on different semantics than the compiler can quietly disagree with the code it checks. The soundness theorems are the point of the exercise. They are not decoration.
 
-An honest scope note belongs here, because the claim is precise: the proofs show functions satisfy their stated contracts as checked by Dewdrop’s own kernel. That is the claim — no more. It is a strong claim, but it is not a claim that the contracts themselves are complete, or that a program is correct in every sense a reader might imagine.
+Here is the exact scope of the claim. The proofs show that functions satisfy their stated contracts, as checked by Dewdrop's own kernel. That is the claim. No more. The contracts themselves may be incomplete. The claim does not cover that.
 
-The same week brought other news. Dewdrop v0.5.0 was published on Dec. 20, 2026, as a GitHub release, as the npm package `@dewlang/cli@0.5.0`, and as a VS Code Marketplace extension. A day earlier, on Dec. 19, the project’s license changed from MIT to MITNC-1.0 — MIT plus a NO CLAUDE clause. Already-released versions remain MIT.
+The same week brought other news. I published v0.5.0 on Dec. 20. It is on GitHub, on npm as `@dewlang/cli@0.5.0`, and in the VS Code Marketplace. On Dec. 19 I changed the license from MIT to MITNC-1.0. That is MIT plus a NO CLAUDE clause. Versions already released stay MIT.
 
-Dewdrop is also becoming a C compiler. A C99 front end, in PR #196, has landed on `master`: Dewdrop can compile C99 code. It landed after the v0.5.0 tag, so it is not part of the v0.5.0 release. And the C compiler angle does not stop at the front end: Dewdrop’s `cc` code generation back end is the current front of work. Joshua’s own measurement is that code produced via the `cc` path currently runs at about 1.1x Dewdrop’s speed — a gap the next push aims to close by speeding up the `cc` back end.
+Dewdrop is also becoming a C compiler. The C99 front end landed on master in PR #196. Dewdrop can compile C99 code now. It landed after the v0.5.0 tag, so the release does not contain it.
 
-Performance elsewhere is moving in the other direction. The AArch64/NEON fast paths in PR #204 deliver about a 1.78x geomean speedup on Apple M1 in benchmarks, with the self-host fixed point verified.
+The back end is the other half of the C story. Dewdrop has a `cc` code generation back end. It is my current front of work. My own measurement says code from the `cc` path runs at about 1.1x Dewdrop's speed. The next push closes that gap by speeding up the back end.
 
-If all of this sounds like a lot for one week, it is. On Dec. 20, Joshua presented “Dewdrop: Anatomy of a Self-Hosting Compiler” at his local Code and Coffee meetup — the same day v0.5.0 shipped and PR #210 landed.
+Performance moved the other way in PR #204. The AArch64 and NEON fast paths give about a 1.78x geomean speedup on Apple M1 in benchmarks. The self-host fixed point is verified.
 
-Taken together, the story is coherent: a self-hosting compiler that is gradually making its own correctness checkable, in its own language, against one shared semantics. The verification work is the headline because it changes what Dewdrop can say about itself. The C99 front end, the `cc` back end, and the performance work show where that verified compiler is headed next.
+On Dec. 20 I presented "Dewdrop: Anatomy of a Self-Hosting Compiler" at my local Code and Coffee meetup. The talk, the release, and PR #210 all landed on the same day.
 
-To explore the project, visit the repository at github.com/dewdrop-org/dewdrop, install `@dewlang/cli@0.5.0`, or test `master` to try the C99 front end.
+The short version: Dewdrop is a self-hosting compiler that can check its own correctness, in its own language, against one shared semantics. The verification work is the headline. The C99 front end and the `cc` back end show where the verified compiler goes next.
+
+You can read the code at github.com/dewdrop-org/dewdrop. You can install the release with `@dewlang/cli@0.5.0`. You can build master if you want to try the C99 front end.
